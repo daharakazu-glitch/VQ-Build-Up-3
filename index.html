@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Build Up 3 Exercises: Information Structure</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 明朝体（Noto Serif JP）を追加 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans JP', 'Inter', sans-serif; }
+        /* 英文用のTimes New Roman設定 */
+        .en-font { 
+            font-family: 'Times New Roman', Times, serif !important; 
+        }
+        /* 日本語訳・解説用の明朝体設定 */
+        .jp-font { 
+            font-family: 'Noto Serif JP', serif !important; 
+        }
+        .control-button:hover { transform: scale(1.1); transition: transform 0.2s; }
+        .highlight { color: #16A34A; font-weight: bold; }
+        .recording { animation: pulse 1.5s infinite; }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        /* 入力欄のスタイル: textareaに対応させるため微調整 */
+        .input-full {
+            width: 100%; padding: 1.2rem; border: 2px solid #e5e7eb; border-radius: 0.5rem;
+            margin-top: 0.5rem; font-size: 1.6rem; transition: all 0.2s;
+            line-height: 1.4;
+            display: block;
+            resize: vertical;
+        }
+        .input-full:focus { border-color: #3b82f6; outline: none; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        .input-full.correct { border-color: #16a34a; background-color: #f0fdf4; }
+        .input-full.incorrect { border-color: #dc2626; background-color: #fef2f2; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-4xl">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-800">Build Up 3 Exercises</h1>
+            <p class="text-slate-600 mt-2 text-lg">英語の情報構造 (Information Structure in English)</p>
+        </header>
+
+        <main class="space-y-12" id="main-content">
+            <section class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-blue-700 border-l-4 border-blue-500 pl-4 mb-6">1. 適切な語の補充</h2>
+                <div id="sentences-1" class="space-y-8"></div>
+            </section>
+
+            <section class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-green-700 border-l-4 border-green-500 pl-4 mb-6">2. 下線部の補完</h2>
+                <div id="sentences-2" class="space-y-8"></div>
+            </section>
+
+            <section class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-amber-700 border-l-4 border-amber-500 pl-4 mb-6">3. 語句整序</h2>
+                <div id="sentences-3" class="space-y-8"></div>
+            </section>
+
+            <section class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200">
+                <h2 class="text-2xl font-bold text-purple-700 border-l-4 border-purple-500 pl-4 mb-6">4. 和文英訳</h2>
+                <div id="sentences-4" class="space-y-8"></div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const sentences = [
+            // Section 1
+            {
+                id: 1, category: '1',
+                q: "\"Who are you going to read that story to?\"<br>\"I'm going to read ( &emsp; ) to ( &emsp; ) ( &emsp; ).\"",
+                en: "I'm going to read it to my children.",
+                jp: "「誰にそのお話を読んで聞かせてあげるのですか。」「私の子どもたちにです。」",
+                answer: "it my children",
+                explanation: "who... to に対する回答 to my children が重要な新情報であり、後方にきます。代名詞 it は既出の名詞 (that story) を指す旧情報です。"
+            },
+            {
+                id: 2, category: '1',
+                q: "Do you see that tall tree in the yard?<br>( &emsp; ) ( &emsp; ) ( &emsp; ) by my grandfather.",
+                en: "It was planted by my grandfather.",
+                jp: "庭にある大きな木が見える? あれは私のおじいさんが植えた木なの。",
+                answer: "it was planted",
+                explanation: "代名詞 It は既出の名詞を指す旧情報です。新情報 my grandfather を後方に置くため、受動態の文となります。"
+            },
+            {
+                id: 3, category: '1',
+                q: "Hey, hurry up! Here ( &emsp; ) ( &emsp; ) ( &emsp; )!",
+                en: "Here comes the train!",
+                jp: "ねえ、急いで! 電車が来たよ!",
+                answer: "comes the train",
+                explanation: "〈Here comes + S〉は、新情報を後方に置く構文です。"
+            },
+            {
+                id: 4, category: '1',
+                q: "\"Did you give your mother anything special for Mother's Day?\"<br>\"I gave ( &emsp; ) some ( &emsp; ) ( &emsp; ).\"",
+                en: "I gave her some beautiful flowers.",
+                jp: "「母の日に何か特別なものをお母さんにあげたのですか。」「きれいなお花をあげました。」",
+                answer: "her beautiful flowers",
+                explanation: "新情報 some beautiful flowers が旧情報 her より後方にきます。"
+            },
+            {
+                id: 5, category: '1',
+                q: "\"I am tired after that long walk.\" \"( &emsp; ) ( &emsp; ) I.\"",
+                en: "So am I.",
+                jp: "「あんなに長いこと歩いて、疲れたなあ。」「僕もだよ。」",
+                answer: "so am",
+                explanation: "〈So + V + S〉「〜もそうだ」は、新情報を後方に置く慣用的な倒置構文です。"
+            },
+
+            // Section 2
+            {
+                id: 6, category: '2',
+                q: "<u>&emsp;&emsp;&emsp;&emsp;</u> to take your health for granted.",
+                en: "It's easy to take your health for granted.",
+                jp: "健康を当然であると思うことは簡単だ。",
+                answer: "it's easy",
+                explanation: "不定詞が主語になる場合、形式主語 it を使い、真主語を後ろに置きます。"
+            },
+            {
+                id: 7, category: '2',
+                q: "I find <u>&emsp;&emsp;&emsp;&emsp;</u> hasn't arrived yet.",
+                en: "I find it strange that he hasn't arrived yet.",
+                jp: "彼がまだ到着していないのは変だと思います。",
+                answer: "it strange that",
+                explanation: "that節が目的語で長いため、形式目的語 it を使い、真目的語を後ろに置きます。"
+            },
+            {
+                id: 8, category: '2',
+                q: "I'd like <u>&emsp;&emsp;&emsp;&emsp;</u>.",
+                en: "I'd like to try this jacket on.",
+                jp: "このジャケットを試着したいのですが。",
+                answer: "to try this jacket on",
+                explanation: "this jacket は短い語句であるため、動詞と副詞の間に置いてもよいです。 [try on this jacket も可]"
+            },
+            {
+                id: 9, category: '2',
+                q: "Ted was drunk <u>&emsp;&emsp;&emsp;&emsp;</u> by the police.",
+                en: "Ted was drunk when he was stopped by the police.",
+                jp: "警察に止められた時、テッドは酔っていた。",
+                answer: "when he was stopped",
+                explanation: "旧情報 he (=Ted) を主語にし、新情報 the police を後ろに置くため、受動態の文にします。"
+            },
+            {
+                id: 10, category: '2',
+                q: "My friends were disappointed <u>&emsp;&emsp;&emsp;&emsp;</u> defeated.",
+                en: "My friends were disappointed I was defeated.",
+                jp: "友人たちは私が負けたことにがっかりしていた。",
+                answer: "that i was",
+                explanation: "that節が長いので、受動態の文 (be disappointed) にします。thatは省略可能です。"
+            },
+            {
+                id: 11, category: '2',
+                q: "Never put off till tomorrow <u>&emsp;&emsp;&emsp;&emsp;</u>.",
+                en: "Never put off till tomorrow what you can do today.",
+                jp: "今日できることを明日に延ばすな。(ことわざ)",
+                answer: "what you can do today",
+                explanation: "目的語 what you can do today が長いため、副詞句 till tomorrow の後ろに置きます。"
+            },
+            {
+                id: 12, category: '2',
+                q: "We were having tea in a cafe. <u>&emsp;&emsp;&emsp;&emsp;</u> a brown coat.",
+                en: "To the table came a man in a brown coat.",
+                jp: "私たちはカフェでお茶を飲んでいた。そのテーブルに、茶色のコートを着た男性がやって来た。",
+                answer: "to the table came a man in",
+                explanation: "主語 a man in a brown coat が長いので、M+V+Sの倒置にして主語を後ろに置きます。"
+            },
+
+            // Section 3
+            {
+                id: 13, category: '3',
+                q: "Happiness is not the goal of life, <u>&emsp;&emsp;&emsp;&emsp;</u>.",
+                en: "Happiness is not the goal of life, nor should it be.",
+                scrambled: "( should / be / it / nor )",
+                jp: "幸福は人生の目的ではないし、そうであるべきでもないのです。",
+                answer: "nor should it be",
+                explanation: "〈nor + V + S〉「〜もそうでない」は倒置構文。助動詞 should を前に出します。"
+            },
+            {
+                id: 14, category: '3',
+                q: "Conversations with bank staff include some information which you don't want others to hear. <u>&emsp;&emsp;&emsp;&emsp;</u> responsibly.",
+                en: "Such information needs to be handled responsibly.",
+                scrambled: "( be / handled / information / needs / such / to )",
+                jp: "銀行員との会話には... そのような情報は責任を持って取り扱う必要がある。",
+                answer: "such information needs to be handled",
+                explanation: "旧情報の such information が主語になります。「取り扱われる必要がある」ので受動態を使います。"
+            },
+            {
+                id: 15, category: '3',
+                q: "Enormous numbers of children still have no access to a proper education. Their parents are <u>&emsp;&emsp;&emsp;&emsp;</u>.",
+                en: "Their parents are too poor to send them to school.",
+                scrambled: "( too poor / send / school / them / to / to )",
+                jp: "...彼らの親たちは貧し過ぎて、彼らを学校にやることができないのだ。",
+                answer: "too poor to send them to school",
+                explanation: "〈too + 形容詞 + to do〉「あまりにも〜なので･･･できない」を使います。旧情報は them で表します。"
+            },
+            {
+                id: 16, category: '3',
+                q: "\"Is there anything that surprised you about Japan?\"<br>\"<u>&emsp;&emsp;&emsp;&emsp;</u> use their cell phones while walking.\"",
+                en: "What surprised me most is many people use their cell phones while walking.",
+                scrambled: "( is / many people / me / most / surprised / what )",
+                jp: "...「歩きながら携帯を使っている人が多いことにいちばん驚きました。」",
+                answer: "what surprised me most is",
+                explanation: "関係代名詞節 what surprised me most が主語ですが、補語がさらに長いためそのまま S+V+C の順にします。"
+            },
+            {
+                id: 17, category: '3',
+                q: "Travel gives us various experiences and at the same time <u>&emsp;&emsp;&emsp;&emsp;</u> are.",
+                en: "Travel gives us various experiences and at the same time gives us the opportunity to think about who and what we are.",
+                scrambled: "( about / the opportunity / us / gives / to think / who and what we )",
+                jp: "旅はさまざまな経験を人に与えるが、旅は同時に、自分とは何者かを考える機会にもなる。",
+                answer: "gives us the opportunity to think about who and what we",
+                explanation: "目的語(物)が長いため、(人)を先にして〈S+V+O(人)+O(物)〉の順にします。"
+            },
+
+            // Section 4
+            {
+                id: 18, category: '4',
+                q: "",
+                en: "To make the charity event successful, volunteers must play a large part.",
+                jp: "チャリティ・イベントを成功させるために、ボランティアの人たちが大きな役割を果たさなければならない。",
+                answer: "to make the charity event successful volunteers must play a large part",
+                explanation: "旧情報の「イベント」を先に、新情報の「ボランティア」を後に置きます。play a large part [role] が「役割を果たす」です。"
+            },
+            {
+                id: 19, category: '4',
+                q: "",
+                en: "He took it for granted that everyone would agree to the suggestion.",
+                jp: "彼は当然みんながその提案に同意するものと思っていた。",
+                answer: "he took it for granted that everyone would agree to the suggestion",
+                explanation: "〈take it for granted that ...〉「〜を当然のことと思う」構文を使います。時制の一致で would になります。"
+            },
+            {
+                id: 20, category: '4',
+                q: "",
+                en: "I found it very interesting to read old Japanese folk tales in English.",
+                jp: "日本の昔話を英語で読んでみると、とてもおもしろいです。",
+                answer: "i found it very interesting to read old japanese folk tales in english",
+                explanation: "形式目的語 it を使った 〈find it C to do〉 を活用します。"
+            },
+            {
+                id: 21, category: '4',
+                q: "",
+                en: "I go to school by bus. The bus is often delayed by rain.",
+                jp: "私はバスで通学している。そのバスはしばしば雨で遅れる。",
+                answer: "i go to school by bus the bus is often delayed by rain",
+                explanation: "2文目では旧情報 the bus を主語にするため、受動態 be delayed を使うのが自然です。"
+            }
+        ];
+
+        // --- Application Logic ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+        let americanVoice = null;
+
+        function loadVoices() {
+            const voices = speechSynthesis.getVoices();
+            americanVoice = voices.find(v => v.name.includes('Google US English')) || voices.find(v => v.lang === 'en-US');
+        }
+        speechSynthesis.onvoiceschanged = loadVoices;
+        loadVoices();
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+        }
+
+        function normalize(t) {
+            return t.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g,"").replace(/\s+/g, ' ').trim();
+        }
+
+        function handleMic(text, btn, panel) {
+            if (!recognition) return;
+            if (btn.classList.contains('recording')) { recognition.stop(); return; }
+            recognition.start();
+            recognition.onstart = () => { btn.classList.add('recording', 'bg-red-500'); panel.innerHTML = "聴取中..."; };
+            recognition.onend = () => btn.classList.remove('recording', 'bg-red-500');
+            recognition.onresult = (e) => {
+                const transcript = e.results[0][0].transcript;
+                panel.innerHTML = `結果: 「${transcript}」`;
+            };
+        }
+
+        function createCard(s, idx) {
+            const card = document.createElement('div');
+            card.className = 'bg-white p-6 rounded-xl border border-slate-100 shadow-sm relative';
+            
+            const header = document.createElement('div');
+            header.className = 'flex justify-between items-start mb-4';
+            header.innerHTML = `<span class="bg-slate-800 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">${idx}</span>`;
+            
+            const controls = document.createElement('div');
+            controls.className = 'flex space-x-2';
+            const speakBtn = document.createElement('button');
+            speakBtn.className = 'p-2 bg-blue-100 text-blue-600 rounded-lg control-button';
+            speakBtn.innerHTML = '🔊';
+            speakBtn.onclick = () => {
+                const u = new SpeechSynthesisUtterance(s.en);
+                if (americanVoice) u.voice = americanVoice;
+                speechSynthesis.speak(u);
+            };
+            const micBtn = document.createElement('button');
+            micBtn.className = 'p-2 bg-green-100 text-green-600 rounded-lg control-button';
+            micBtn.innerHTML = '🎤';
+            const micRes = document.createElement('div');
+            micRes.className = 'text-xs text-slate-400 mt-1';
+            micBtn.onclick = () => handleMic(s.en, micBtn, micRes);
+            
+            controls.append(speakBtn, micBtn);
+            header.appendChild(controls);
+
+            const body = document.createElement('div');
+            body.className = 'space-y-4';
+            
+            const qText = document.createElement('div');
+            qText.className = 'text-2xl text-slate-800 leading-relaxed en-font'; 
+            qText.innerHTML = s.q || "";
+
+            // 修正箇所: 大問3(category 3)もtextareaにするように変更
+            const input = (s.category === '3' || s.category === '4') ? document.createElement('textarea') : document.createElement('input');
+            input.className = 'input-full en-font'; 
+            input.placeholder = '解答を入力';
+            if (s.category === '3' || s.category === '4') {
+                input.rows = 2; // 最低2行表示
+            }
+            
+            const jpText = document.createElement('p');
+            jpText.className = 'text-slate-600 text-2xl jp-font mt-2'; 
+            jpText.textContent = s.jp;
+
+            if (s.scrambled) {
+                const scP = document.createElement('p');
+                scP.className = 'text-2xl text-indigo-900 bg-indigo-50 p-4 rounded-lg border border-indigo-100 en-font'; 
+                scP.textContent = s.scrambled;
+                body.appendChild(scP);
+            }
+
+            const feedback = document.createElement('div');
+            feedback.className = 'text-sm font-bold hidden py-2';
+
+            const checkBtn = document.createElement('button');
+            checkBtn.className = 'mt-3 px-8 py-3 bg-slate-800 text-white rounded-lg font-bold text-lg hover:bg-slate-700 transition shadow-sm';
+            checkBtn.textContent = '答え合わせ';
+            checkBtn.onclick = () => {
+                const rawVal = input.value.trim();
+                const user = normalize(rawVal);
+                
+                if (user === "") {
+                    input.classList.remove('correct', 'incorrect');
+                    feedback.innerHTML = '<span class="text-amber-600 text-xl jp-font">解答を入力してください。</span>';
+                    feedback.classList.remove('hidden');
+                    return;
+                }
+
+                const correct = normalize(s.answer);
+                const fullEn = normalize(s.en);
+                const isCorrect = (user === correct) || (user === fullEn) || (user.length > 5 && fullEn.includes(user));
+                
+                input.className = `input-full en-font ${isCorrect ? 'correct' : 'incorrect'}`;
+                feedback.innerHTML = isCorrect ? '<span class="text-green-600 text-xl jp-font">正解です！</span>' : '<span class="text-red-600 text-xl jp-font">もう一度確認してみましょう。</span>';
+                feedback.classList.remove('hidden');
+            };
+
+            const footer = document.createElement('div');
+            footer.className = 'mt-6 flex flex-wrap items-center gap-3 border-t pt-4';
+
+            const showBtn = document.createElement('button');
+            showBtn.className = 'px-6 py-2 bg-slate-200 text-slate-800 rounded-lg text-lg font-bold hover:bg-slate-300 transition shadow-sm flex items-center gap-1.5 jp-font';
+            showBtn.innerHTML = '<span>👁️</span> 解答表示';
+            
+            const expBtn = document.createElement('button');
+            expBtn.className = 'px-6 py-2 bg-blue-50 text-blue-700 rounded-lg text-lg font-bold hover:bg-blue-100 transition border border-blue-200 shadow-sm flex items-center gap-1.5 jp-font';
+            expBtn.innerHTML = '<span>💡</span> 解説を表示';
+            
+            const expPanel = document.createElement('div');
+            expPanel.className = 'hidden w-full mt-3 p-5 bg-slate-50 rounded-lg text-xl text-slate-700 leading-relaxed border-l-4 border-slate-300 jp-font';
+            expPanel.innerHTML = `<strong>解説:</strong> ${s.explanation}`;
+
+            showBtn.onclick = () => { 
+                input.value = s.en; 
+                input.classList.add('correct'); 
+                input.classList.remove('incorrect');
+                feedback.classList.add('hidden');
+            };
+            expBtn.onclick = () => expPanel.classList.toggle('hidden');
+
+            footer.append(showBtn, expBtn);
+
+            body.append(qText, input, jpText, checkBtn, feedback, footer, expPanel, micRes);
+            card.append(header, body);
+            return card;
+        }
+
+        function render() {
+            const containers = { '1': 'sentences-1', '2': 'sentences-2', '3': 'sentences-3', '4': 'sentences-4' };
+            const counts = { '1': 0, '2': 0, '3': 0, '4': 0 };
+            sentences.forEach(s => {
+                counts[s.category]++;
+                document.getElementById(containers[s.category]).appendChild(createCard(s, counts[s.category]));
+            });
+        }
+        window.onload = render;
+    </script>
+</body>
+</html>
